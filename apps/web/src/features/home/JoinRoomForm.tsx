@@ -6,7 +6,8 @@ import { useState } from 'react';
 import { serverUrl } from '@/online/api';
 import { sessionPath } from '@/office/areas';
 
-export function JoinRoomForm() {
+/** `stacked` keeps the button under the box, for a narrow column. */
+export function JoinRoomForm({ stacked = false }: { stacked?: boolean }) {
   const t = useTranslations('online');
   const router = useRouter();
   const [code, setCode] = useState('');
@@ -14,7 +15,7 @@ export function JoinRoomForm() {
 
   return (
     <form
-      className="card flex flex-col gap-3 sm:flex-row sm:items-end"
+      className={`card flex flex-col gap-3 ${stacked ? '' : 'sm:flex-row sm:items-end'}`}
       onSubmit={(e) => {
         e.preventDefault();
         if (!valid) return;

@@ -47,6 +47,29 @@ test('against the computer, playing Black: the board is turned and the computer 
   await expect(page.locator('[data-last="true"]')).toHaveCount(2);
 });
 
+test('online: a friend joins by typing the room code on the chess page', async ({ browser }) => {
+  const host = await newPlayer(browser);
+  const friend = await newPlayer(browser);
+  await host.goto('/games/chess');
+  await host.getByRole('radio', { name: 'Chơi online với bạn bè' }).check();
+  await host.getByRole('button', { name: 'Tạo phòng' }).click();
+  await expect(host).toHaveURL(/\/room\/[A-Z0-9]{6}$/);
+  const code = host.url().slice(-6);
+
+  await friend.goto('/games/chess');
+  const input = friend.getByRole('textbox', { name: /Có mã phòng/ });
+  // Seen without looking for it: on the first screen, on a phone too.
+  await expect(input).toBeInViewport();
+  const join = friend.getByRole('button', { name: 'Vào phòng' });
+  await expect(join).toBeDisabled();
+  // Typed the way a child might: small letters and spaces.
+  await input.pressSequentially(` ${code.toLowerCase()} `);
+  await expect(input).toHaveValue(code);
+  await join.click();
+  await expect(friend).toHaveURL(new RegExp(`/room/${code}$`));
+  await expect(friend.getByTestId('seat-1').getByRole('button', { name: 'Ngồi vào đây' })).toBeVisible();
+});
+
 test('online: a move reaches the opponent, who sees the board from Black', async ({ browser }) => {
   const white = await newPlayer(browser);
   const black = await newPlayer(browser);
